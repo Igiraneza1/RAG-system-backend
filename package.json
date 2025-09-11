@@ -9,17 +9,28 @@
   "keywords": [],
   "author": "",
   "license": "ISC",
-  "description": "",
+  "description": "This is a simple AI ChatBot application that uses the OpenAI API to generate responses based on user input. The application is built using nodejs and typescript, and it provides a terminal interface for users to interact with the chatbot.",
   "devDependencies": {
     "@tsconfig/node22": "^22.0.2",
-    "@types/node": "^24.2.0",
-    "@types/readline-sync": "^1.4.8"
+    "@types/node": "^24.3.1",
+    "@types/readline-sync": "^1.4.8",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.9.2"
   },
   "dependencies": {
+    "axios": "^1.11.0",
     "colors": "^1.4.0",
-    "dotenv": "^17.2.1",
+    "dotenv": "^17.2.2",
     "openai": "^5.12.0",
-    "readline-sync": "^1.4.10",
-    "ts-node": "^10.9.2"
-  }
+    "readline-sync": "^1.4.10"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/fabrice55/AI-ChatBot.git"
+  },
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/fabrice55/AI-ChatBot/issues"
+  },
+  "homepage": "https://github.com/fabrice55/AI-ChatBot#readme"
 }
