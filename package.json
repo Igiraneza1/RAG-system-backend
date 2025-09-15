@@ -4,7 +4,8 @@
   "main": "index.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
-    "start": "ts-node src/index"
+    "start": "ts-node src/server",
+    "create:migration": "node-pg-migrate create -f src/migrations"
   },
   "keywords": [],
   "author": "",
@@ -12,16 +13,30 @@
   "description": "This is a simple AI ChatBot application that uses the OpenAI API to generate responses based on user input. The application is built using nodejs and typescript, and it provides a terminal interface for users to interact with the chatbot.",
   "devDependencies": {
     "@tsconfig/node22": "^22.0.2",
+    "@types/cors": "^2.8.19",
+    "@types/express": "^5.0.3",
+    "@types/morgan": "^1.9.10",
+    "@types/multer": "^2.0.0",
     "@types/node": "^24.3.1",
+    "@types/pdf-parse": "^1.1.5",
+    "@types/pg": "^8.15.5",
     "@types/readline-sync": "^1.4.8",
+    "node-pg-migrate": "^8.0.3",
     "ts-node": "^10.9.2",
     "typescript": "^5.9.2"
   },
   "dependencies": {
     "axios": "^1.11.0",
     "colors": "^1.4.0",
+    "cors": "^2.8.5",
     "dotenv": "^17.2.2",
-    "openai": "^5.12.0",
+    "express": "^5.1.0",
+    "morgan": "^1.10.1",
+    "multer": "^2.0.2",
+    "openai": "^5.20.1",
+    "pdf-parse": "^1.1.1",
+    "pg": "^8.16.3",
+    "pgvector": "^0.2.1",
     "readline-sync": "^1.4.10"
   },
   "repository": {
