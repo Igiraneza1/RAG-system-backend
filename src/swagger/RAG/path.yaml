@@ -1,0 +1,79 @@
+paths:
+  /documents/upload:
+    post:
+      summary: Upload a document
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file:
+                  type: string
+                  format: binary
+                filename:        # <-- added
+                  type: string
+                  description: Optional filename if you want to override original name
+      responses:
+        "201":
+          description: File uploaded and processed successfully
+        "400":
+          description: No file uploaded
+
+  /documents/query:
+    post:
+      summary: Query documents
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                question:
+                  type: string
+      responses:
+        "200":
+          description: Query successful
+
+  /documents:
+    get:
+      summary: Get all stored documents
+      responses:
+        "200":
+          description: Returns all documents
+
+  /documents/{id}:
+    put:
+      summary: Update a document by ID
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                content:
+                  type: string
+      responses:
+        "200":
+          description: Document updated successfully
+
+    delete:
+      summary: Delete a document by ID
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Document deleted successfully

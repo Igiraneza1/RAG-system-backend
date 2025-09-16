@@ -7,9 +7,10 @@ exports.up = (pgm) => {
 
   // Create documents table
   pgm.createTable("documents", {
-    id: "id",
+    id: { type: "serial", primaryKey: true },
+    filename: { type: "text", notNull: true },
     content: { type: "text", notNull: true },
-    embedding: { type: "vector(1536)", notNull: true },
+    embedding: { type: "vector(768)", notNull: true }, // ✅ 768 dimensions
     created_at: { type: "timestamp", default: pgm.func("now()") },
   });
 };

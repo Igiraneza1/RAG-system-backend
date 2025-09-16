@@ -9,7 +9,7 @@
     "allowJs": true,
                                 /* Skip type checking all .d.ts files. */
     },
-  "include": ["src/**/*"],
+  "include": ["src/**/*", "migrations/1757673418343_document.js"],
   "exclude": ["node_modules"]
 }               /* Skip type checking all .d.ts files. */
   

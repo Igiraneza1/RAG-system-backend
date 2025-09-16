@@ -1,7 +1,12 @@
-export function chunkText(text: string, size: number = 500): string[] {
+export function chunkText(text: string, size = 1000, overlap = 100): string[] {
   const chunks: string[] = [];
-  for (let i = 0; i < text.length; i += size) {
-    chunks.push(text.slice(i, i + size));
+  let i = 0;
+
+  while (i < text.length) {
+    const end = Math.min(i + size, text.length);
+    chunks.push(text.slice(i, end));
+    i += size - overlap;
   }
+
   return chunks;
 }

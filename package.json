@@ -5,7 +5,8 @@
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
     "start": "ts-node src/server",
-    "create:migration": "node-pg-migrate create -f src/migrations"
+    "create:migration": "node-pg-migrate create -f src/migrations",
+    "migrate": "node-pg-migrate"
   },
   "keywords": [],
   "author": "",
@@ -17,10 +18,13 @@
     "@types/express": "^5.0.3",
     "@types/morgan": "^1.9.10",
     "@types/multer": "^2.0.0",
-    "@types/node": "^24.3.1",
+    "@types/node": "^24.5.0",
     "@types/pdf-parse": "^1.1.5",
     "@types/pg": "^8.15.5",
     "@types/readline-sync": "^1.4.8",
+    "@types/swagger-jsdoc": "^6.0.4",
+    "@types/swagger-ui-express": "^4.1.8",
+    "@types/yamljs": "^0.2.34",
     "node-pg-migrate": "^8.0.3",
     "ts-node": "^10.9.2",
     "typescript": "^5.9.2"
@@ -33,11 +37,15 @@
     "express": "^5.1.0",
     "morgan": "^1.10.1",
     "multer": "^2.0.2",
+    "ollama": "^0.5.18",
     "openai": "^5.20.1",
     "pdf-parse": "^1.1.1",
     "pg": "^8.16.3",
     "pgvector": "^0.2.1",
-    "readline-sync": "^1.4.10"
+    "readline-sync": "^1.4.10",
+    "swagger-jsdoc": "^6.2.8",
+    "swagger-ui-express": "^5.0.1",
+    "yamljs": "^0.3.0"
   },
   "repository": {
     "type": "git",

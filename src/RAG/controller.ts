@@ -1,72 +1,109 @@
 import { Request, Response } from "express";
-import { 
-  processFile, 
-  queryDocuments, 
-  getAllDocuments, 
-  updateDocument, 
-  deleteDocument 
-} from "../RAG/service";
+import fs from "fs";
+import path from "path";
+import pdf from "pdf-parse";
+import { pool } from "../db";
+import { getEmbedding, generateAnswer } from "./ollamaService";
 
-// 📤 CREATE — Upload & process file
-export const uploadDocument = async (req: Request, res: Response) => {
+
+function formatEmbeddingForSQL(embedding: number[]): string {
+  return `[${embedding.join(",")}]`; 
+}
+
+
+export async function uploadDocument(req: Request, res: Response) {
   try {
-    if (!req.file) return res.status(400).send("No file uploaded");
-    await processFile(req.file);
-    res.send("File uploaded and processed successfully");
-  } catch (err) {
-    console.error(err);
-    res.status(500).send("Error processing file");
-  }
-};
+    if (!req.file) return res.status(400).json({ error: "No file uploaded" });
 
-// 🔍 READ — Query documents with semantic search
-export const queryDocument = async (req: Request, res: Response) => {
+    const filePath = path.join(__dirname, "../../", req.file.path);
+    const pdfBuffer = fs.readFileSync(filePath);
+
+    const pdfData = await pdf(pdfBuffer);
+    const rawText = pdfData.text;
+    const cleanText = rawText.replace(/\x00/g, "");
+
+    const embedding = await getEmbedding(cleanText);
+    const numericEmbedding = embedding.map(Number);
+    const formatted = formatEmbeddingForSQL(numericEmbedding);
+
+    const filename = req.file.originalname; 
+
+    const result = await pool.query(
+      "INSERT INTO documents (filename, content, embedding) VALUES ($1, $2, $3::vector) RETURNING *",
+      [filename, cleanText, formatted]
+    );
+
+    res.json({ message: "Document uploaded", document: result.rows[0] });
+  } catch (err: any) {
+    console.error("Upload error:", err);
+    res.status(500).json({ error: err.message });
+  }
+}
+
+
+export async function queryDocument(req: Request, res: Response) {
   try {
     const { question } = req.body;
-    if (!question) return res.status(400).send("Question is required");
-    const answer = await queryDocuments(question);
-    res.json({ answer });
-  } catch (err) {
-    console.error(err);
-    res.status(500).send("Error answering question");
-  }
-};
+    if (!question) return res.status(400).json({ error: "Question is required" });
 
-// 📋 READ — Get all documents
-export const getDocuments = async (_req: Request, res: Response) => {
-  try {
-    const documents = await getAllDocuments();
-    res.json(documents);
-  } catch (err) {
-    console.error(err);
-    res.status(500).send("Error fetching documents");
-  }
-};
+    const qEmbedding = await getEmbedding(question);
+    const numericQEmbedding = qEmbedding.map(Number);
+    const formatted = formatEmbeddingForSQL(numericQEmbedding);
 
-// ✏️ UPDATE — Update document by ID
-export const updateDocumentById = async (req: Request, res: Response) => {
+    const result = await pool.query(
+      `SELECT id, content, embedding <#> $1::vector AS distance
+       FROM documents
+       ORDER BY distance
+       LIMIT 3`,
+      [formatted]
+    );
+
+    const context = result.rows.map((r) => r.content).join("\n---\n");
+    const answer = await generateAnswer(context, question);
+
+    res.json({ answer, documents: result.rows });
+  } catch (err: any) {
+    console.error("Query error:", err);
+    res.status(500).json({ error: err.message });
+  }
+}
+
+
+export async function getDocuments(req: Request, res: Response) {
+  const result = await pool.query("SELECT * FROM documents ORDER BY created_at DESC");
+  res.json(result.rows);
+}
+
+
+export async function updateDocumentById(req: Request, res: Response) {
   try {
     const { id } = req.params;
     const { content } = req.body;
 
-    if (!content) return res.status(400).send("New content is required");
+    const embedding = await getEmbedding(content);
+    const numericEmbedding = embedding.map(Number);
+    const formatted = formatEmbeddingForSQL(numericEmbedding);
 
-    await updateDocument(Number(id), content);
-    res.send("Document updated successfully");
-  } catch (err) {
-    console.error(err);
-    res.status(500).send("Error updating document");
+    const result = await pool.query(
+      "UPDATE documents SET content=$1, embedding=$2::vector WHERE id=$3 RETURNING *",
+      [content, formatted, id]
+    );
+
+    res.json(result.rows[0]);
+  } catch (err: any) {
+    console.error("Update error:", err);
+    res.status(500).json({ error: err.message });
   }
-};
+}
 
-// 🗑️ DELETE — Delete document by ID
-export const deleteDocumentById = async (req: Request, res: Response) => {
+
+export async function deleteDocumentById(req: Request, res: Response) {
   try {
     const { id } = req.params;
-    await deleteDocument(Number(id));
-    res.send("Document deleted successfully");
-  } catch (err) {
-    console.error(err);
-    res.status(500).send("Error deleting document");
+    await pool.query("DELETE FROM documents WHERE id=$1", [id]);
+    res.json({ message: "Deleted" });
+  } catch (err: any) {
+    console.error("Delete error:", err);
+    res.status(500).json({ error: err.message });
   }
-};
+}

@@ -1,0 +1,16 @@
+components:
+  schemas:
+    Document:
+      type: object
+      properties:
+        id:
+          type: integer
+        content:
+          type: string
+        embedding:
+          type: array
+          items:
+            type: number
+        created_at:
+          type: string
+          format: date-time

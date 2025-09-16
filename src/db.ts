@@ -6,17 +6,21 @@ dotenv.config();
 
 export const pool = new Pool({
   user: process.env.DB_USER,
-  host: process.env.DB_HOST,
+  host: process.env.DB_HOST || "localhost",
   database: process.env.DB_NAME,
   password: process.env.DB_PASSWORD || undefined,
   port: Number(process.env.DB_PORT) || 5432,
 });
 
 pool.on("connect", async (client) => {
-  await pgvector.registerTypes(client);
+  try {
+    await pgvector.registerTypes(client);
+    console.log("✅ pgvector types registered");
+  } catch (err) {
+    console.error("⚠️ Failed to register pgvector types:", err);
+  }
 });
 
-// Test connection once at startup
 pool
   .connect()
   .then((client) => {
